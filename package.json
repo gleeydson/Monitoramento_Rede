@@ -1,0 +1,42 @@
+{
+  "name": "monitoramento-ip-profissional",
+  "version": "2.0.0",
+  "description": "Sistema completo de monitoramento de IP com interface moderna e funcionalidades avançadas",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "docker:build": "docker build -t monitor-ip .",
+    "docker:run": "docker run -p 3000:3000 -v ./data:/app/data monitor-ip",
+    "docker:compose": "docker-compose up -d",
+    "backup": "node -e \"require('./server.js')\"",
+    "test": "echo \"Sistema sem dependências externas - pronto para usar!\" && exit 0"
+  },
+  "keywords": [
+    "monitoring",
+    "ping",
+    "network",
+    "uptime",
+    "real-time",
+    "dashboard",
+    "nodejs",
+    "sse",
+    "notifications"
+  ],
+  "author": "Júpiter",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/seu-usuario/monitoramento-ip"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "dependencies": {},
+  "devDependencies": {},
+  "config": {
+    "defaultPort": 3000,
+    "defaultThreshold": 5,
+    "defaultInterval": 1000
+  }
+}

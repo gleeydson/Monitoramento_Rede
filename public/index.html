@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Monitoramento de IP Profissional</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header>
+      <h1>🌐 Monitoramento de IP</h1>
+      <div class="controls">
+        <button id="themeToggle" class="btn-icon" title="Alternar tema">🌙</button>
+        <button id="notifyToggle" class="btn-icon" title="Ativar notificações">🔔</button>
+        <button id="exportBtn" class="btn-icon" title="Exportar dados">📥</button>
+        <select id="refreshInterval" title="Intervalo de atualização">
+          <option value="1000">1s</option>
+          <option value="5000">5s</option>
+          <option value="10000">10s</option>
+          <option value="30000">30s</option>
+        </select>
+      </div>
+      <div class="meta">
+        <span id="threshold"></span>
+        <span id="activeMonitors">0 monitores ativos</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>➕ Adicionar IP</h2>
+        <form id="formAdd">
+          <input id="ip" type="text" placeholder="Ex: 8.8.8.8 ou 192.168.1.1" required />
+          <select id="groupSelect">
+            <option value="default">Grupo: Padrão</option>
+            <option value="servers">Servidores</option>
+            <option value="dns">DNS</option>
+            <option value="external">Externos</option>
+            <option value="local">Rede Local</option>
+          </select>
+          <select id="sourceSelect">
+            <option value="server">📡 Servidor (IPs públicos)</option>
+            <option value="">📍 Agent Local (carregando...)</option>
+          </select>
+          <select id="checkTypeSelect">
+            <option value="icmp">🏓 ICMP Ping</option>
+            <option value="tcp">🔌 TCP Port</option>
+            <option value="http">🌐 HTTP Status</option>
+          </select>
+          <input id="portInput" type="number" placeholder="Porta (TCP)" style="display:none" min="1" max="65535" />
+          <input id="pathInput" type="text" placeholder="Caminho (HTTP)" style="display:none" value="/" />
+          <button type="submit">🎯 Monitorar</button>
+        </form>
+        <p class="hint">💡 Ao atingir N perdas consecutivas, um alerta soa e o evento é registrado.</p>
+
+        <div id="privateIpWarning" class="warning" style="display:none">
+          <h4>🏠 IP Privado Detectado!</h4>
+          <p>Este IP é interno (192.168.x.x, 10.x.x.x, 172.x.x.x) e precisa do <strong>Agent Local</strong> para funcionar.</p>
+          <div class="warning-actions">
+            <a href="/agent/download" class="btn-download">📥 Baixar Agent</a>
+            <button id="hideWarning" class="btn-sm">❌ Fechar</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>📡 Agents Conectados</h2>
+          <div class="probe-controls">
+            <span id="probeCount">0 agents</span>
+            <button id="refreshProbes" class="btn-sm">🔄 Atualizar</button>
+          </div>
+        </div>
+        <div id="probesContainer">
+          <div class="probe-grid" id="probeGrid">
+            <div class="probe-card server-probe">
+              <div class="probe-header">
+                <span class="probe-name">📡 Servidor Central</span>
+                <span class="probe-status online">🟢 Online</span>
+              </div>
+              <div class="probe-details">
+                <small>Monitoramento de IPs públicos</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>📊 Monitores Ativos</h2>
+          <div class="filters">
+            <input id="searchFilter" type="text" placeholder="🔍 Buscar IP..." />
+            <select id="statusFilter">
+              <option value="all">Todos</option>
+              <option value="up">Online</option>
+              <option value="down">Offline</option>
+            </select>
+            <select id="groupFilter">
+              <option value="all">Todos os grupos</option>
+              <option value="default">Padrão</option>
+              <option value="servers">Servidores</option>
+              <option value="dns">DNS</option>
+              <option value="external">Externos</option>
+            </select>
+          </div>
+        </div>
+        <div class="table-container">
+          <table id="tbl">
+            <thead>
+              <tr>
+                <th data-sort="ip">IP/Destino <span class="sort-arrow">↕️</span></th>
+                <th data-sort="status">Status <span class="sort-arrow">↕️</span></th>
+                <th data-sort="source">Origem <span class="sort-arrow">↕️</span></th>
+                <th data-sort="checkType">Tipo <span class="sort-arrow">↕️</span></th>
+                <th data-sort="uptime">Uptime <span class="sort-arrow">↕️</span></th>
+                <th data-sort="responseTime">Latência <span class="sort-arrow">↕️</span></th>
+                <th data-sort="consecutiveFailures">Perdas <span class="sort-arrow">↕️</span></th>
+                <th data-sort="lastSuccess">Último OK <span class="sort-arrow">↕️</span></th>
+                <th>Histórico 24h</th>
+                <th>Ações</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <h2>📋 Eventos Recentes</h2>
+          <div class="event-controls">
+            <button id="clearEvents" class="btn-sm">🗑️ Limpar</button>
+            <select id="eventFilter">
+              <option value="all">Todos eventos</option>
+              <option value="queda">Apenas quedas</option>
+              <option value="recuperacao">Apenas recuperações</option>
+            </select>
+          </div>
+        </div>
+        <ul id="events"></ul>
+      </section>
+    </main>
+
+    <footer>
+      <small>Simples monitor de ICMP via ping do sistema. Sem dependências.</small>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+  </html>
+

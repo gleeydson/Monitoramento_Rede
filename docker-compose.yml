@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  monitor:
+    build: .
+    container_name: monitoramento-ip
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - LOSS_THRESHOLD=5
+      - PING_INTERVAL_MS=1000
+      - MAX_MONITORS=100
+      - BACKUP_INTERVAL_HOURS=6
+      - TZ=America/Sao_Paulo
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - monitoring
+
+    # Configurações de recursos
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: '0.5'
+        reservations:
+          memory: 256M
+          cpus: '0.25'
+
+    # Health check
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3000/status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+
+networks:
+  monitoring:
+    driver: bridge
+
+volumes:
+  monitor_data:
+    driver: local
